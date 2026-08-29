@@ -1,10 +1,12 @@
+const publicMenuService = require('./public-menu.service');
 const { successResponse } = require('../../utils/responseFormatter');
 
 class PublicMenuController {
   async getRestaurantBySlug(req, res, next) {
     try {
       const { slug } = req.params;
-      return successResponse(res, { slug, restaurant: null }, 'Public restaurant details');
+      const restaurant = await publicMenuService.getRestaurantBySlug(slug);
+      return successResponse(res, { restaurant }, 'Public restaurant details retrieved');
     } catch (error) {
       next(error);
     }
@@ -13,7 +15,8 @@ class PublicMenuController {
   async getPublicMenu(req, res, next) {
     try {
       const { slug } = req.params;
-      return successResponse(res, { slug, categories: [] }, 'Public menu retrieved');
+      const menuData = await publicMenuService.getMenuBySlug(slug);
+      return successResponse(res, menuData, 'Public menu retrieved successfully');
     } catch (error) {
       next(error);
     }
@@ -23,7 +26,8 @@ class PublicMenuController {
     try {
       const { slug } = req.params;
       const { q } = req.query;
-      return successResponse(res, { query: q, results: [] }, 'Menu search results');
+      const { results } = await publicMenuService.search(slug, q);
+      return successResponse(res, { query: q, results }, 'Menu search results');
     } catch (error) {
       next(error);
     }

@@ -5,8 +5,8 @@ const { Restaurant } = require('../database/models');
 
 /**
  * Multi-Restaurant Tenant Isolation Middleware:
- * Enforces that the authenticated user owns or has administrative rights
- * over the requested restaurantId parameter.
+ * Enforces that the authenticated user owns or belongs to
+ * the requested restaurantId parameter.
  */
 const tenantMiddleware = async (req, res, next) => {
   try {
@@ -27,8 +27,11 @@ const tenantMiddleware = async (req, res, next) => {
       return next(new AppError('Restaurant not found', 404, ERROR_CODES.NOT_FOUND));
     }
 
-    // Ensure logged-in user is the owner of this restaurant
-    if (restaurant.ownerId !== req.user.id) {
+    // Ensure logged-in user is the owner or assigned staff of this restaurant
+    const isOwner = restaurant.ownerId === req.user.id;
+    const isStaff = req.user.restaurantId === restaurantId;
+
+    if (!isOwner && !isStaff) {
       return next(new AppError('Access denied: You do not have permission for this restaurant', 403, ERROR_CODES.FORBIDDEN));
     }
 

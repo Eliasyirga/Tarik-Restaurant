@@ -24,6 +24,14 @@ const config = {
     apiSecret: process.env.CLOUDINARY_API_SECRET,
   },
   menuBaseUrl: process.env.FRONTEND_PUBLIC_MENU_BASE_URL || 'http://localhost:5173/menu',
+  email: {
+    host: process.env.EMAIL_HOST || '',
+    port: parseInt(process.env.EMAIL_PORT, 10) || 587,
+    secure: process.env.EMAIL_SECURE === 'true',
+    user: process.env.EMAIL_USER || '',
+    pass: process.env.EMAIL_PASS || '',
+    from: process.env.EMAIL_FROM || '"Restaurant Platform" <no-reply@restaurant.com>',
+  },
 };
 
 module.exports = config;

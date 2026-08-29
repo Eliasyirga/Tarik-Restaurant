@@ -1,9 +1,11 @@
-const { successResponse } = require('../../utils/responseFormatter');
+const superAdminService = require('./super-admin.service');
+const { successResponse, paginatedResponse } = require('../../utils/responseFormatter');
 
 class SuperAdminController {
   async getSystemStats(req, res, next) {
     try {
-      return successResponse(res, { stats: {} }, 'System statistics');
+      const stats = await superAdminService.getSystemStats();
+      return successResponse(res, { stats }, 'System statistics retrieved');
     } catch (error) {
       next(error);
     }
@@ -11,7 +13,9 @@ class SuperAdminController {
 
   async getAllRestaurants(req, res, next) {
     try {
-      return successResponse(res, { restaurants: [] }, 'All restaurants list');
+      const { page, limit, status } = req.query;
+      const result = await superAdminService.getAllRestaurants({ page, limit, status });
+      return paginatedResponse(res, result.restaurants, result.pagination, 'All restaurants list');
     } catch (error) {
       next(error);
     }
@@ -19,7 +23,11 @@ class SuperAdminController {
 
   async updateRestaurantStatus(req, res, next) {
     try {
-      return successResponse(res, { status: req.body.status }, 'Restaurant status updated');
+      const restaurant = await superAdminService.updateRestaurantStatus(
+        req.params.id,
+        req.body.status
+      );
+      return successResponse(res, { restaurant }, 'Restaurant status updated');
     } catch (error) {
       next(error);
     }
@@ -27,7 +35,19 @@ class SuperAdminController {
 
   async getAllUsers(req, res, next) {
     try {
-      return successResponse(res, { users: [] }, 'All users list');
+      const { page, limit, role } = req.query;
+      const result = await superAdminService.getAllUsers({ page, limit, role });
+      return paginatedResponse(res, result.users, result.pagination, 'All users list');
+    } catch (error) {
+      next(error);
+    }
+  }
+
+  async getAuditLogs(req, res, next) {
+    try {
+      const { page, limit, module } = req.query;
+      const result = await superAdminService.getAuditLogs({ page, limit, module });
+      return paginatedResponse(res, result.auditLogs, result.pagination, 'Audit logs retrieved');
     } catch (error) {
       next(error);
     }

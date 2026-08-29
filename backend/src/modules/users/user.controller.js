@@ -1,20 +1,48 @@
-const { successResponse } = require('../../utils/responseFormatter');
+const userService = require('./user.service');
+const { successResponse, paginatedResponse } = require('../../utils/responseFormatter');
 
 class UserController {
-  async getProfile(req, res, next) {
+  async listStaff(req, res, next) {
     try {
-      return successResponse(res, { user: req.user }, 'User profile');
-    } catch (error) {
-      next(error);
-    }
+      const { page, limit, role, isActive } = req.query;
+      const result = await userService.listStaff(req.user, { page, limit, role, isActive });
+      return paginatedResponse(res, result.users, result.pagination, 'Staff list retrieved');
+    } catch (error) { next(error); }
   }
 
-  async updateProfile(req, res, next) {
+  async createStaff(req, res, next) {
     try {
-      return successResponse(res, { user: req.body }, 'User profile updated');
-    } catch (error) {
-      next(error);
-    }
+      const staff = await userService.createStaff(req.user, req.body);
+      return successResponse(res, { user: staff }, 'Staff member created successfully', 201);
+    } catch (error) { next(error); }
+  }
+
+  async getStaffById(req, res, next) {
+    try {
+      const user = await userService.getStaffById(req.user, req.params.id);
+      return successResponse(res, { user }, 'Staff member retrieved');
+    } catch (error) { next(error); }
+  }
+
+  async updateStaff(req, res, next) {
+    try {
+      const user = await userService.updateStaff(req.user, req.params.id, req.body);
+      return successResponse(res, { user }, 'Staff member updated successfully');
+    } catch (error) { next(error); }
+  }
+
+  async deactivateStaff(req, res, next) {
+    try {
+      const user = await userService.deactivateStaff(req.user, req.params.id);
+      return successResponse(res, { user }, 'Staff member deactivated');
+    } catch (error) { next(error); }
+  }
+
+  async reactivateStaff(req, res, next) {
+    try {
+      const user = await userService.reactivateStaff(req.user, req.params.id);
+      return successResponse(res, { user }, 'Staff member reactivated');
+    } catch (error) { next(error); }
   }
 }
 
