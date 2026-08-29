@@ -1,89 +1,133 @@
 import React from 'react';
-import { MapPin, Phone, Clock, Mail, Instagram, Facebook } from 'lucide-react';
+import { MapPin, Phone, Mail, Clock, Send, Sparkles } from 'lucide-react';
 
-const ContactSection = ({ restaurant }) => {
+const ContactSection = () => {
   return (
-    <section id="contact" className="py-20 bg-[#FAFAF7]">
+    <section className="py-24 bg-[#FAFAF7] text-[#17201A]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         
-        {/* Section Header */}
-        <div className="text-center max-w-2xl mx-auto mb-14">
-          <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#DCFCE7] text-[#14532D] text-xs font-semibold mb-3 border border-[#166534]/20">
-            <MapPin className="w-3.5 h-3.5 text-[#14532D]" />
-            <span>Visit Our Kitchen</span>
+        {/* Header */}
+        <div className="text-center max-w-2xl mx-auto space-y-4 mb-16">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#DCFCE7] text-[#14532D] text-xs font-bold border border-[#166534]/20">
+            <Sparkles className="w-3.5 h-3.5 text-[#B08D57]" />
+            <span>Find & Contact Us</span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-bold text-[#14532D] font-serif tracking-tight">
-            Contact & Location
+
+          <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold font-serif text-[#0B3B24] tracking-tight">
+            Visit Us in <br />
+            <span className="text-[#14532D]">Addis Ababa</span>
           </h2>
-          <p className="text-[#5F6B63] text-sm sm:text-base mt-2">
-            We are centrally located in Addis Ababa, ready to welcome you with warm Ethiopian hospitality.
+
+          <p className="text-sm sm:text-base text-[#5F6B63] leading-relaxed">
+            We are centrally located in Bole. Stop by for lunch, a celebratory dinner, or an authentic afternoon coffee ceremony.
           </p>
         </div>
 
-        {/* Contact Info Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {/* Contact Info & Map Grid */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
           
-          {/* Card 1: Address */}
-          <div className="bg-white rounded-2xl p-7 border border-slate-200 shadow-sm">
-            <div className="w-12 h-12 rounded-xl bg-[#DCFCE7] text-[#14532D] flex items-center justify-center mb-5">
-              <MapPin className="w-6 h-6" />
+          {/* Left Column: Info Cards (5 Columns) */}
+          <div className="lg:col-span-5 space-y-4 flex flex-col justify-between">
+            
+            {/* Address */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 flex items-start gap-4 shadow-sm">
+              <div className="w-11 h-11 rounded-xl bg-[#DCFCE7] flex items-center justify-center text-[#14532D] flex-shrink-0">
+                <MapPin className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#5F6B63]">Restaurant Address</h4>
+                <p className="text-sm font-serif font-bold text-[#0B3B24]">Tarik Shiro Main Branch</p>
+                <p className="text-xs text-[#5F6B63]">Bole Road, Next to Edna Mall, Addis Ababa, Ethiopia</p>
+              </div>
             </div>
-            <h3 className="text-lg font-bold text-[#14532D] font-serif">Our Location</h3>
-            <p className="text-sm text-[#5F6B63] mt-2 leading-relaxed">
-              {restaurant.contact.address}
-            </p>
-            <div className="mt-4 pt-4 border-t border-slate-100">
-              <span className="text-xs text-[#14532D] font-semibold">Addis Ababa, Ethiopia</span>
+
+            {/* Phone */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 flex items-start gap-4 shadow-sm">
+              <div className="w-11 h-11 rounded-xl bg-[#DCFCE7] flex items-center justify-center text-[#14532D] flex-shrink-0">
+                <Phone className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#5F6B63]">Direct Phone Line</h4>
+                <p className="text-sm font-serif font-bold text-[#0B3B24]">+251 911 000 000</p>
+                <p className="text-xs text-[#5F6B63]">+251 116 123 456 (Reservations)</p>
+              </div>
             </div>
+
+            {/* Email */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 flex items-start gap-4 shadow-sm">
+              <div className="w-11 h-11 rounded-xl bg-[#DCFCE7] flex items-center justify-center text-[#14532D] flex-shrink-0">
+                <Mail className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#5F6B63]">Email Enquiries</h4>
+                <p className="text-sm font-serif font-bold text-[#0B3B24]">hello@tarikshiro.com</p>
+                <p className="text-xs text-[#5F6B63]">catering@tarikshiro.com</p>
+              </div>
+            </div>
+
+            {/* Hours */}
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 flex items-start gap-4 shadow-sm">
+              <div className="w-11 h-11 rounded-xl bg-[#DCFCE7] flex items-center justify-center text-[#14532D] flex-shrink-0">
+                <Clock className="w-5 h-5" />
+              </div>
+              <div className="space-y-1">
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#5F6B63]">Opening Hours</h4>
+                <p className="text-xs font-bold text-[#0B3B24]">Monday – Saturday: 8:00 AM – 10:30 PM</p>
+                <p className="text-xs text-[#5F6B63]">Sunday: 9:00 AM – 10:00 PM</p>
+              </div>
+            </div>
+
           </div>
 
-          {/* Card 2: Phone */}
-          <div className="bg-white rounded-2xl p-7 border border-slate-200 shadow-sm">
-            <div className="w-12 h-12 rounded-xl bg-[#DCFCE7] text-[#14532D] flex items-center justify-center mb-5">
-              <Phone className="w-6 h-6" />
+          {/* Right Column: Map Placeholder & Quick Message Box (7 Columns) */}
+          <div className="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 flex flex-col justify-between space-y-6 shadow-sm">
+            
+            {/* Map Integration Placeholder */}
+            <div className="w-full h-64 rounded-xl bg-[#FAFAF7] border-2 border-dashed border-slate-300 flex flex-col items-center justify-center p-6 text-center space-y-2">
+              <div className="w-12 h-12 rounded-xl bg-[#DCFCE7] flex items-center justify-center text-[#14532D]">
+                <MapPin className="w-6 h-6" />
+              </div>
+              <p className="text-sm font-serif font-bold text-[#0B3B24]">Interactive Map View</p>
+              <p className="text-xs text-[#5F6B63] max-w-sm">
+                Bole Road, Addis Ababa • Valet parking and dedicated guest entrance available
+              </p>
+              <span className="px-3 py-1 bg-[#14532D] text-white text-[10px] font-bold rounded-lg mt-1">
+                GPS: 9.0054° N, 38.7885° E
+              </span>
             </div>
-            <h3 className="text-lg font-bold text-[#14532D] font-serif">Phone & Inquiries</h3>
-            <div className="mt-2 space-y-1">
-              <a
-                href={`tel:${restaurant.contact.phone}`}
-                className="text-base font-bold text-[#14532D] hover:underline block"
+
+            {/* Quick Enquiry Form */}
+            <form onSubmit={(e) => e.preventDefault()} className="space-y-4">
+              <h4 className="text-sm font-serif font-bold text-[#0B3B24]">Send Us a Quick Note</h4>
+              
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input
+                  type="text"
+                  placeholder="Your Full Name"
+                  className="w-full px-3.5 py-2.5 bg-[#FAFAF7] border border-slate-200 rounded-xl text-xs text-[#17201A] placeholder-slate-400 focus:outline-none focus:border-[#14532D]"
+                />
+                <input
+                  type="email"
+                  placeholder="Email Address"
+                  className="w-full px-3.5 py-2.5 bg-[#FAFAF7] border border-slate-200 rounded-xl text-xs text-[#17201A] placeholder-slate-400 focus:outline-none focus:border-[#14532D]"
+                />
+              </div>
+
+              <textarea
+                rows="3"
+                placeholder="How can we assist you? (Questions, private reservations, feedback...)"
+                className="w-full px-3.5 py-2.5 bg-[#FAFAF7] border border-slate-200 rounded-xl text-xs text-[#17201A] placeholder-slate-400 focus:outline-none focus:border-[#14532D] resize-none"
+              />
+
+              <button
+                type="submit"
+                className="inline-flex items-center gap-2 px-6 py-2.5 bg-[#14532D] hover:bg-[#0B3B24] text-white text-xs font-bold rounded-xl transition duration-150 shadow-sm"
               >
-                {restaurant.contact.phone}
-              </a>
-              <span className="text-xs text-[#5F6B63] block">
-                Secondary: {restaurant.contact.secondaryPhone}
-              </span>
-            </div>
-            <div className="mt-4 pt-4 border-t border-slate-100 flex items-center gap-3 text-xs text-[#5F6B63]">
-              <span>Follow Us:</span>
-              <a href="https://instagram.com" target="_blank" rel="noreferrer" className="text-[#14532D] hover:opacity-75">
-                <Instagram className="w-4 h-4" />
-              </a>
-              <a href="https://facebook.com" target="_blank" rel="noreferrer" className="text-[#14532D] hover:opacity-75">
-                <Facebook className="w-4 h-4" />
-              </a>
-            </div>
-          </div>
+                <Send className="w-3.5 h-3.5" />
+                <span>Send Message</span>
+              </button>
+            </form>
 
-          {/* Card 3: Opening Hours */}
-          <div className="bg-white rounded-2xl p-7 border border-slate-200 shadow-sm">
-            <div className="w-12 h-12 rounded-xl bg-[#DCFCE7] text-[#14532D] flex items-center justify-center mb-5">
-              <Clock className="w-6 h-6" />
-            </div>
-            <h3 className="text-lg font-bold text-[#14532D] font-serif">Opening Hours</h3>
-            <div className="mt-2 space-y-2 text-sm text-[#5F6B63]">
-              {restaurant.contact.hours.map((h, i) => (
-                <div key={i} className="flex justify-between items-center text-xs sm:text-sm">
-                  <span className="text-[#5F6B63]">{h.days}:</span>
-                  <span className="font-semibold text-[#17201A]">{h.time}</span>
-                </div>
-              ))}
-            </div>
-            <div className="mt-4 pt-4 border-t border-slate-100">
-              <span className="text-xs text-[#14532D] font-semibold flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#14532D]"></span> Open 7 Days a Week
-              </span>
-            </div>
           </div>
 
         </div>

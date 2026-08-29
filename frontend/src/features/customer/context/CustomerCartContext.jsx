@@ -1,10 +1,10 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
 
 const CustomerCartContext = createContext();
 
-const CART_STORAGE_KEY = 'tarik_customer_cart_v1';
-const TABLE_STORAGE_KEY = 'tarik_customer_table_v1';
-const ORDERS_STORAGE_KEY = 'tarik_customer_orders_v1';
+const CART_STORAGE_KEY = 'tarik_customer_cart_v2';
+const TABLE_STORAGE_KEY = 'tarik_customer_table_v2';
+const ORDERS_STORAGE_KEY = 'tarik_customer_orders_v2';
 
 export const CustomerCartProvider = ({ children }) => {
   // 1. Cart State
@@ -17,7 +17,7 @@ export const CustomerCartProvider = ({ children }) => {
     }
   });
 
-  // 2. Table Number State (Auto-detected from QR or selected)
+  // 2. Table Number State (Auto-detected from ?table=12 or selected)
   const [tableNumber, setTableNumberState] = useState(() => {
     try {
       return sessionStorage.getItem(TABLE_STORAGE_KEY) || '';
@@ -36,7 +36,17 @@ export const CustomerCartProvider = ({ children }) => {
     }
   });
 
-  // Save Cart to sessionStorage
+  // 4. Non-intrusive Toast Notification Feedback
+  const [toast, setToast] = useState(null);
+
+  const showToast = useCallback((message, type = 'success') => {
+    setToast({ message, type, id: Date.now() });
+    setTimeout(() => {
+      setToast(null);
+    }, 2400);
+  }, []);
+
+  // Persist Cart
   useEffect(() => {
     try {
       sessionStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
@@ -45,7 +55,7 @@ export const CustomerCartProvider = ({ children }) => {
     }
   }, [cart]);
 
-  // Save Orders to sessionStorage
+  // Persist Orders
   useEffect(() => {
     try {
       sessionStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(orders));
@@ -66,10 +76,21 @@ export const CustomerCartProvider = ({ children }) => {
     }
   };
 
+  // Generate unique item cart key based on id and customizations
+  const getItemCartKey = (item, customizations) => {
+    const sizePart = customizations?.size || '';
+    const spicePart = customizations?.spiceLevel || '';
+    const addonsPart = customizations?.addons?.map((a) => a.id).sort().join(',') || '';
+    return `${item.id}-${sizePart}-${spicePart}-${addonsPart}`;
+  };
+
   // Add Item to Cart
   const addToCart = (item, quantity = 1, notes = '') => {
+    const cartKey = getItemCartKey(item, item.customizations);
+    const itemUnitPrice = item.price;
+
     setCart((prevCart) => {
-      const existingIndex = prevCart.findIndex((ci) => ci.id === item.id);
+      const existingIndex = prevCart.findIndex((ci) => ci.cartKey === cartKey || ci.id === cartKey);
       if (existingIndex > -1) {
         const updated = [...prevCart];
         updated[existingIndex] = {
@@ -82,27 +103,32 @@ export const CustomerCartProvider = ({ children }) => {
       return [
         ...prevCart,
         {
+          cartKey,
           id: item.id,
           name: item.name,
-          price: item.price,
+          price: itemUnitPrice,
+          basePrice: item.basePrice || item.price,
           description: item.description,
           category: item.category,
           tag: item.tag,
-          iconName: item.iconName,
+          image: item.image,
           prepTime: item.prepTime,
+          customizations: item.customizations || null,
           quantity,
           notes,
         },
       ];
     });
+
+    showToast(`Added ${quantity}× ${item.name} to cart`);
   };
 
   // Update Item Quantity
-  const updateQuantity = (itemId, delta) => {
+  const updateQuantity = (cartKeyOrId, delta) => {
     setCart((prevCart) =>
       prevCart
         .map((ci) => {
-          if (ci.id === itemId) {
+          if (ci.cartKey === cartKeyOrId || ci.id === cartKeyOrId) {
             const newQty = ci.quantity + delta;
             return newQty > 0 ? { ...ci, quantity: newQty } : null;
           }
@@ -113,8 +139,9 @@ export const CustomerCartProvider = ({ children }) => {
   };
 
   // Remove Item
-  const removeFromCart = (itemId) => {
-    setCart((prevCart) => prevCart.filter((ci) => ci.id !== itemId));
+  const removeFromCart = (cartKeyOrId) => {
+    setCart((prevCart) => prevCart.filter((ci) => ci.cartKey !== cartKeyOrId && ci.id !== cartKeyOrId));
+    showToast('Item removed from cart', 'info');
   };
 
   // Clear Cart
@@ -151,7 +178,7 @@ export const CustomerCartProvider = ({ children }) => {
       deliveryAddress,
       paymentMethod,
       specialNotes: notes,
-      status: 'RECEIVED', // RECEIVED -> CONFIRMED -> PREPARING -> READY -> COMPLETED
+      status: 'RECEIVED',
     };
 
     setOrders((prev) => [newOrder, ...prev]);
@@ -180,6 +207,8 @@ export const CustomerCartProvider = ({ children }) => {
         placeOrder,
         getOrder,
         orders,
+        toast,
+        showToast,
       }}
     >
       {children}

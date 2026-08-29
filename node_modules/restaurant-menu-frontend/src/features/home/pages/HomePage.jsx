@@ -1,78 +1,61 @@
 import React from 'react';
-import Navbar from '../../../components/home/Navbar';
 import Hero from '../../../components/home/Hero';
-import ValueSection from '../../../components/home/ValueSection';
-import CustomerOrderingSection from '../../../components/home/CustomerOrderingSection';
-import ConnectedEcosystemSection from '../../../components/home/ConnectedEcosystemSection';
-import FeaturesSection from '../../../components/home/FeaturesSection';
-import DashboardPreview from '../../../components/home/DashboardPreview';
-import MenuManagementSection from '../../../components/home/MenuManagementSection';
-import OperationsSection from '../../../components/home/OperationsSection';
-import InventorySection from '../../../components/home/InventorySection';
-import AnalyticsSection from '../../../components/home/AnalyticsSection';
-import TeamSection from '../../../components/home/TeamSection';
-import QRMenuSection from '../../../components/home/QRMenuSection';
-import HowItWorks from '../../../components/home/HowItWorks';
-import BenefitsSection from '../../../components/home/BenefitsSection';
-import FinalCTA from '../../../components/home/FinalCTA';
-import Footer from '../../../components/home/Footer';
+import WelcomeSection from '../../../components/home/WelcomeSection';
+import FeaturedMenuSection from '../../../components/home/FeaturedMenuSection';
+import ExperienceSection from '../../../components/home/ExperienceSection';
+import OurStorySection from '../../../components/home/OurStorySection';
+import ServicesSection from '../../../components/home/ServicesSection';
+import OnlineOrderingSection from '../../../components/home/OnlineOrderingSection';
+import QRSection from '../../../components/home/QRSection';
+import GallerySection from '../../../components/home/GallerySection';
+import TestimonialsSection from '../../../components/home/TestimonialsSection';
+import ReservationCTASection from '../../../components/home/ReservationCTASection';
+import ContactSection from '../../../components/home/ContactSection';
 
+/**
+ * HomePage – Official Public-Facing Website for Tarik Shiro Restaurant.
+ * Designed with rich aesthetics: dark green branding, authentic photography,
+ * clean typography, zero gradients, zero emojis.
+ */
 const HomePage = () => {
   return (
-    <div className="min-h-screen bg-[#FAFAF7] text-[#17201A] font-sans selection:bg-[#14532D] selection:text-white">
-      {/* 1. SaaS Navigation Bar */}
-      <Navbar />
+    <>
+      {/* 1. Hero: Authentic Flavors. Unforgettable Moments. */}
+      <Hero />
 
-      <main>
-        {/* 2. Platform Hero: Run Your Restaurant. Serve Your Customers. */}
-        <Hero />
+      {/* 2. Welcome & Philosophy: A Taste Worth Remembering */}
+      <WelcomeSection />
 
-        {/* 3. Centralized Value Statement */}
-        <ValueSection />
+      {/* 3. Featured Dishes: Discover Our Favorites */}
+      <FeaturedMenuSection />
 
-        {/* 4. Customer Ordering Experience & Zero-Registration Benefit */}
-        <CustomerOrderingSection />
+      {/* 4. Dining Experience: Food, Hospitality, Fresh Ingredients, Atmosphere */}
+      <ExperienceSection />
 
-        {/* 5. Connected Restaurant Ecosystem Flow */}
-        <ConnectedEcosystemSection />
+      {/* 5. Our Story: Heritage, Community & Ethiopian Food Culture */}
+      <OurStorySection />
 
-        {/* 6. 12-Module ERP Feature Grid */}
-        <FeaturesSection />
+      {/* 6. Restaurant Services: Dine In, Takeout, Delivery, Catering */}
+      <ServicesSection />
 
-        {/* 7. Live Operations Dashboard Overview */}
-        <DashboardPreview />
+      {/* 7. Online Ordering: Your Favorite Food, Just a Few Taps Away */}
+      <OnlineOrderingSection />
 
-        {/* 8. Dedicated Menu Management Section */}
-        <MenuManagementSection />
+      {/* 8. QR Digital Menu: Your Menu, Always Within Reach */}
+      <QRSection />
 
-        {/* 9. Interconnected Operations (Front -> Kitchen -> Management) */}
-        <OperationsSection />
+      {/* 9. Photo Gallery: Food, Interior, Experience */}
+      <GallerySection />
 
-        {/* 10. Raw Inventory & Supplier Purchasing Section */}
-        <InventorySection />
+      {/* 10. Testimonials: Guest Impressions */}
+      <TestimonialsSection />
 
-        {/* 11. Sales Trends & Financial Analytics */}
-        <AnalyticsSection />
+      {/* 11. Reservations Call to Action: Reserve Your Table */}
+      <ReservationCTASection />
 
-        {/* 12. Multi-User Team Roles & RBAC Permissions */}
-        <TeamSection />
-
-        {/* 13. Tabletop QR Touchpoint (5-Step Flow) */}
-        <QRMenuSection />
-
-        {/* 14. 3-Step Setup & How It Works */}
-        <HowItWorks />
-
-        {/* 15. Core Business Benefits Grid */}
-        <BenefitsSection />
-
-        {/* 16. Final Call to Action */}
-        <FinalCTA />
-      </main>
-
-      {/* 17. Comprehensive SaaS Footer */}
-      <Footer />
-    </div>
+      {/* 12. Location & Contact: Visit Us in Addis Ababa */}
+      <ContactSection />
+    </>
   );
 };
 

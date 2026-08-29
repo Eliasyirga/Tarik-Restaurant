@@ -1,25 +1,25 @@
 import React from 'react';
-import { Search, X, Salad } from 'lucide-react';
+import { Search, X, SlidersHorizontal, Salad, Flame } from 'lucide-react';
 
 const MenuSearch = ({
   searchQuery,
   setSearchQuery,
-  fastingOnly,
-  setFastingOnly,
+  onOpenMobileFilters,
+  activeFilterCount = 0,
 }) => {
   return (
-    <div className="p-4 bg-white border-b border-slate-200 space-y-3 sticky top-[57px] z-20 shadow-xs">
-      <div className="max-w-xl mx-auto space-y-2.5">
+    <div className="p-4 sm:p-5 bg-white border-b border-slate-200/80 sticky top-[57px] z-20 shadow-xs">
+      <div className="max-w-7xl mx-auto flex items-center gap-3">
         
-        {/* Search Input */}
-        <div className="relative">
+        {/* Search Input Box */}
+        <div className="relative flex-1">
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#5F6B63]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search dishes, drinks and more..."
-            className="w-full pl-10 pr-9 py-2.5 bg-[#FAFAF7] border border-slate-200 rounded-xl text-xs sm:text-sm text-[#17201A] placeholder-[#5F6B63] focus:outline-none focus:ring-2 focus:ring-[#14532D]/20 focus:border-[#14532D] transition"
+            placeholder="Search our traditional stews, tibs, platters, coffee..."
+            className="w-full pl-10 pr-9 py-2.5 bg-[#FAFAF7] border border-slate-200 rounded-2xl text-xs sm:text-sm text-[#17201A] placeholder-[#5F6B63] focus:outline-none focus:ring-2 focus:ring-[#14532D]/20 focus:border-[#14532D] transition"
           />
           {searchQuery && (
             <button
@@ -31,21 +31,20 @@ const MenuSearch = ({
           )}
         </div>
 
-        {/* Dietary Filter Pill Toggle */}
-        <div className="flex items-center justify-between pt-0.5">
-          <span className="text-[11px] text-[#5F6B63]">Dietary filter:</span>
-          <button
-            onClick={() => setFastingOnly(!fastingOnly)}
-            className={`px-3 py-1 rounded-full text-xs font-semibold border transition flex items-center gap-1.5 ${
-              fastingOnly
-                ? 'bg-[#14532D] text-white border-[#14532D]'
-                : 'bg-[#FAFAF7] text-[#5F6B63] border-slate-200 hover:border-[#14532D]'
-            }`}
-          >
-            <Salad className="w-3.5 h-3.5" />
-            <span>Fasting / 100% Vegan</span>
-          </button>
-        </div>
+        {/* Mobile Filter Drawer Trigger Button */}
+        <button
+          type="button"
+          onClick={onOpenMobileFilters}
+          className="lg:hidden px-3.5 py-2.5 bg-[#FAFAF7] hover:bg-[#DCFCE7] border border-slate-200 hover:border-[#14532D]/30 text-[#14532D] rounded-2xl text-xs font-bold flex items-center gap-2 transition flex-shrink-0 shadow-xs"
+        >
+          <SlidersHorizontal className="w-4 h-4" />
+          <span>Filters</span>
+          {activeFilterCount > 0 && (
+            <span className="w-5 h-5 bg-[#14532D] text-white text-[10px] font-extrabold rounded-full flex items-center justify-center">
+              {activeFilterCount}
+            </span>
+          )}
+        </button>
 
       </div>
     </div>

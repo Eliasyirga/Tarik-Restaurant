@@ -11,15 +11,13 @@ const CustomerLayoutInner = () => {
   const { tableNumber } = useCustomerCart();
 
   return (
-    <div className="min-h-screen bg-[#FAFAF7] text-[#17201A] font-sans flex flex-col">
-      {/* Sticky App-Like Header */}
+    <div className="min-h-screen bg-[#FAFAF7] text-[#17201A] font-sans flex flex-col selection:bg-[#14532D] selection:text-white">
+      {/* Fast Focused App Header */}
       <CustomerHeader onOpenServiceModal={() => setServiceModalOpen(true)} />
 
       {/* Page Content Area */}
       <main className="flex-1 w-full">
-        <div className="max-w-xl mx-auto w-full">
-          <Outlet />
-        </div>
+        <Outlet />
       </main>
 
       {/* Table Service Modal */}

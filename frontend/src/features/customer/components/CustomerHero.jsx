@@ -1,53 +1,60 @@
 import React from 'react';
-import { Utensils, MapPin, Clock, CheckCircle2, Phone } from 'lucide-react';
+import { UtensilsCrossed, MapPin, Clock, CheckCircle2, Sparkles } from 'lucide-react';
 import { useCustomerCart } from '../context/CustomerCartContext';
 
 const CustomerHero = ({ restaurant }) => {
   const { tableNumber } = useCustomerCart();
 
   return (
-    <div className="bg-[#14532D] text-white p-5 sm:p-6 border-b border-[#166534] relative">
-      <div className="max-w-xl mx-auto space-y-3">
+    <div className="bg-[#14532D] text-white p-6 sm:p-8 border-b border-[#166534] relative overflow-hidden">
+      <div className="max-w-4xl mx-auto space-y-4">
         
-        <div className="flex items-start justify-between">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex items-center gap-2 flex-wrap">
               <span className="px-2.5 py-0.5 bg-[#0B3B24] border border-[#166534] text-[#B08D57] text-[10px] font-bold uppercase tracking-wider rounded-md">
-                Traditional Cuisine
+                Official Digital Menu
               </span>
               {tableNumber ? (
                 <span className="px-2.5 py-0.5 bg-[#DCFCE7] text-[#14532D] text-[10px] font-bold uppercase tracking-wider rounded-md">
                   Table #{tableNumber} Identified
                 </span>
               ) : (
-                <span className="px-2 py-0.5 bg-[#0B3B24] text-[#DCFCE7] text-[10px] font-bold rounded-md flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span> Open Now
+                <span className="px-2.5 py-0.5 bg-[#0B3B24] text-[#DCFCE7] text-[10px] font-bold rounded-md flex items-center gap-1.5 border border-[#166534]">
+                  <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                  Kitchen Open • Live Dispatch Active
                 </span>
               )}
             </div>
 
-            <h1 className="text-2xl sm:text-3xl font-bold font-serif text-white">
-              {restaurant.name}
+            <h1 className="text-2xl sm:text-3xl font-serif font-bold text-white tracking-tight">
+              {restaurant.name} Menu
             </h1>
-            <p className="text-xs text-[#DCFCE7] leading-relaxed max-w-sm">
-              {restaurant.tagline || 'Traditional Ethiopian clay pot dishes prepared fresh for you.'}
+            <p className="text-xs sm:text-sm text-[#DCFCE7]/90 leading-relaxed max-w-xl">
+              {restaurant.description || 'Authentic Ethiopian culinary recipes simmered in traditional clay pots with fresh 100% Teff Injera.'}
             </p>
           </div>
 
-          <div className="w-12 h-12 rounded-2xl bg-[#0B3B24] border border-[#166534] flex items-center justify-center flex-shrink-0 text-white shadow-xs">
-            <Utensils className="w-6 h-6 text-[#DCFCE7]" />
+          <div className="hidden sm:flex items-center gap-3 p-3.5 rounded-2xl bg-[#0B3B24]/90 border border-[#166534] text-left">
+            <div className="w-10 h-10 rounded-xl bg-[#14532D] flex items-center justify-center text-[#B08D57] flex-shrink-0">
+              <Sparkles className="w-5 h-5" />
+            </div>
+            <div>
+              <p className="text-xs font-serif font-bold text-white">Zero App Required</p>
+              <p className="text-[10px] text-[#DCFCE7]/80">Add to cart & place order in 60s</p>
+            </div>
           </div>
         </div>
 
         {/* Storefront Info Badges */}
-        <div className="pt-3 border-t border-[#166534] flex flex-wrap items-center gap-4 text-[11px] text-[#DCFCE7]">
-          <div className="flex items-center gap-1">
+        <div className="pt-3 border-t border-[#166534]/70 flex flex-wrap items-center gap-5 text-xs text-[#DCFCE7]/90">
+          <div className="flex items-center gap-1.5">
             <MapPin className="w-3.5 h-3.5 text-[#B08D57]" />
-            <span>Bole, Addis Ababa</span>
+            <span>Bole Road, Next to Edna Mall, Addis Ababa</span>
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-1.5">
             <Clock className="w-3.5 h-3.5 text-[#B08D57]" />
-            <span>10:00 AM – 10:00 PM</span>
+            <span>Open Daily: 8:00 AM – 10:30 PM</span>
           </div>
         </div>
 

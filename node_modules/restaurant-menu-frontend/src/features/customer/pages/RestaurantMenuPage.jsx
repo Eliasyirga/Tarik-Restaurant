@@ -1,15 +1,23 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useParams, useSearchParams } from 'react-router-dom';
-import { restaurantConfig } from '../../../data/restaurantConfig';
 import { useCustomerCart } from '../context/CustomerCartContext';
+import { menuService } from '../services/menuService';
 
-import CustomerHero from '../components/CustomerHero';
+// Modular Customer Menu Components
+import RestaurantInfo from '../components/RestaurantInfo';
+import MenuHero from '../components/MenuHero';
 import MenuSearch from '../components/MenuSearch';
 import CategoryNavigation from '../components/CategoryNavigation';
-import FoodCard from '../components/FoodCard';
+import MenuFilters from '../components/MenuFilters';
+import FeaturedItems from '../components/FeaturedItems';
+import FoodGrid from '../components/FoodGrid';
 import FoodDetailsModal from '../components/FoodDetailsModal';
-import CartBar from '../components/CartBar';
-import { Flame, Search } from 'lucide-react';
+import FloatingCart from '../components/FloatingCart';
+import CartDrawer from '../components/CartDrawer';
+import EmptyState from '../components/EmptyState';
+import LoadingSkeleton from '../components/LoadingSkeleton';
+import ErrorState from '../components/ErrorState';
+import Toast from '../components/Toast';
 
 const RestaurantMenuPage = () => {
   const { slug } = useParams();
@@ -18,136 +26,248 @@ const RestaurantMenuPage = () => {
 
   const { setTableNumber } = useCustomerCart();
 
-  // Auto-detect table from QR URL param
+  // State
+  const [restaurant, setRestaurant] = useState(null);
+  const [categories, setCategories] = useState([]);
+  const [menuItems, setMenuItems] = useState([]);
+  const [popularItems, setPopularItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+
+  // Filter, Sort & Search State
+  const [selectedCategory, setSelectedCategory] = useState('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [fastingOnly, setFastingOnly] = useState(false);
+  const [popularOnly, setPopularOnly] = useState(false);
+  const [selectedSpice, setSelectedSpice] = useState('ALL');
+  const [sortBy, setSortBy] = useState('default');
+
+  // UI Drawer & Modal State
+  const [activeItem, setActiveItem] = useState(null);
+  const [cartDrawerOpen, setCartDrawerOpen] = useState(false);
+  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
+
+  // 1. Auto-detect table number from QR URL param (?table=12)
   useEffect(() => {
     if (tableParam) {
       setTableNumber(tableParam);
     }
-  }, [tableParam]);
+  }, [tableParam, setTableNumber]);
 
-  const restaurant = restaurantConfig;
+  // 2. Fetch Initial Menu Data via Service Layer
+  const loadMenuData = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const [restInfo, cats, items, popular] = await Promise.all([
+        menuService.getRestaurantInfo(),
+        menuService.getCategories(),
+        menuService.getMenuItems(),
+        menuService.getPopularItems(),
+      ]);
+      setRestaurant(restInfo);
+      setCategories(cats);
+      setMenuItems(items);
+      setPopularItems(popular);
+    } catch (err) {
+      console.error('Failed to load menu', err);
+      setError('Unable to load our authentic menu at this time.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
-  const [selectedCategory, setSelectedCategory] = useState('ALL');
-  const [searchQuery, setSearchQuery] = useState('');
-  const [fastingOnly, setFastingOnly] = useState(false);
-  const [activeItem, setActiveItem] = useState(null);
+  useEffect(() => {
+    loadMenuData();
+  }, [loadMenuData]);
 
-  // Filtered menu items
-  const filteredItems = restaurant.featuredItems.filter((item) => {
-    const matchesCategory =
-      selectedCategory === 'ALL' || item.category === selectedCategory;
-    const matchesSearch =
-      !searchQuery ||
-      item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      item.category.toLowerCase().includes(searchQuery.toLowerCase());
-    const matchesFasting = !fastingOnly || item.tag === '100% Vegan';
-    return matchesCategory && matchesSearch && matchesFasting;
-  });
+  // Reset Filters Function
+  const handleResetFilters = useCallback(() => {
+    setSelectedCategory('ALL');
+    setSearchQuery('');
+    setFastingOnly(false);
+    setPopularOnly(false);
+    setSelectedSpice('ALL');
+    setSortBy('default');
+  }, []);
 
-  // Popular items (first 2 shown as "Popular Today")
-  const popularItems = restaurant.featuredItems.slice(0, 2);
+  // Compute Active Filter Count
+  const activeFilterCount = useMemo(() => {
+    let count = 0;
+    if (selectedCategory !== 'ALL') count++;
+    if (fastingOnly) count++;
+    if (popularOnly) count++;
+    if (selectedSpice !== 'ALL') count++;
+    if (sortBy !== 'default') count++;
+    return count;
+  }, [selectedCategory, fastingOnly, popularOnly, selectedSpice, sortBy]);
+
+  // 3. Computed Filtered & Sorted Menu Items
+  const filteredAndSortedItems = useMemo(() => {
+    let result = menuItems.filter((item) => {
+      // Category Match
+      const matchesCategory =
+        selectedCategory === 'ALL' ||
+        item.category === selectedCategory ||
+        item.categorySlug === selectedCategory;
+
+      // Search Match
+      const matchesSearch =
+        !searchQuery ||
+        item.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
+        item.category.toLowerCase().includes(searchQuery.toLowerCase());
+
+      // Dietary / Fasting Match
+      const matchesFasting = !fastingOnly || item.isVegan;
+
+      // Popular Match
+      const matchesPopular = !popularOnly || item.popular;
+
+      // Spice Match
+      const matchesSpice =
+        selectedSpice === 'ALL' ||
+        (item.spiceLevel && item.spiceLevel.toLowerCase() === selectedSpice.toLowerCase());
+
+      return matchesCategory && matchesSearch && matchesFasting && matchesPopular && matchesSpice;
+    });
+
+    // Sorting
+    if (sortBy === 'price-asc') {
+      result = [...result].sort((a, b) => a.price - b.price);
+    } else if (sortBy === 'price-desc') {
+      result = [...result].sort((a, b) => b.price - a.price);
+    } else if (sortBy === 'prep-time') {
+      result = [...result].sort((a, b) => {
+        const aTime = parseInt(a.prepTime) || 10;
+        const bTime = parseInt(b.prepTime) || 10;
+        return aTime - bTime;
+      });
+    }
+
+    return result;
+  }, [menuItems, selectedCategory, searchQuery, fastingOnly, popularOnly, selectedSpice, sortBy]);
+
+  const isFilteringActive = Boolean(
+    searchQuery || fastingOnly || popularOnly || selectedSpice !== 'ALL' || selectedCategory !== 'ALL' || sortBy !== 'default'
+  );
 
   return (
-    <>
-      {/* Restaurant Hero Banner */}
-      <CustomerHero restaurant={restaurant} />
+    <div className="min-h-screen bg-[#FAFAF7] text-[#17201A] pb-32">
+      
+      {/* Toast Feedback */}
+      <Toast />
 
-      {/* Search + Dietary Filter */}
-      <MenuSearch
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        fastingOnly={fastingOnly}
-        setFastingOnly={setFastingOnly}
-      />
+      {/* Loading State */}
+      {loading && <LoadingSkeleton />}
 
-      {/* Category Tabs */}
-      <CategoryNavigation
-        categories={restaurant.categories}
-        selectedCategory={selectedCategory}
-        onSelectCategory={setSelectedCategory}
-        totalItemsCount={restaurant.featuredItems.length}
-      />
+      {/* Error State */}
+      {!loading && error && (
+        <ErrorState onRetry={loadMenuData} message={error} />
+      )}
 
-      {/* Page Content */}
-      <div className="p-4 space-y-8 pb-28">
+      {/* Loaded Content */}
+      {!loading && !error && restaurant && (
+        <>
+          {/* 1. Compact Info & Status Bar */}
+          <RestaurantInfo restaurant={restaurant} />
 
-        {/* Popular Today Section (only when no filter/search active) */}
-        {selectedCategory === 'ALL' && !searchQuery && !fastingOnly && (
-          <section className="space-y-3">
-            <div className="flex items-center gap-2 px-1">
-              <Flame className="w-4 h-4 text-[#B08D57]" />
-              <h2 className="text-sm font-bold text-[#14532D] font-serif">Popular Today</h2>
-            </div>
-            <div className="space-y-3">
-              {popularItems.map((item) => (
-                <FoodCard
-                  key={item.id}
-                  item={item}
-                  onOpenDetails={setActiveItem}
-                  currency={restaurant.currency}
-                />
-              ))}
-            </div>
-          </section>
-        )}
+          {/* 2. Slim Announcement */}
+          <MenuHero />
 
-        {/* Full Menu Section */}
-        <section className="space-y-3">
-          <div className="flex items-center justify-between px-1">
-            <h2 className="text-sm font-bold text-[#14532D] font-serif">
-              {selectedCategory === 'ALL' ? 'Full Menu' : selectedCategory}
-            </h2>
-            <span className="text-xs text-[#5F6B63]">{filteredItems.length} dishes</span>
+          {/* 3. Search & Mobile Filter Button */}
+          <MenuSearch
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            onOpenMobileFilters={() => setMobileFiltersOpen(true)}
+            activeFilterCount={activeFilterCount}
+          />
+
+          {/* 4. Horizontal Category Scroll on Mobile & Tablet */}
+          <div className="lg:hidden">
+            <CategoryNavigation
+              categories={categories}
+              selectedCategory={selectedCategory}
+              onSelectCategory={setSelectedCategory}
+              totalItemsCount={menuItems.length}
+            />
           </div>
 
-          {filteredItems.length === 0 ? (
-            <div className="py-16 bg-white rounded-2xl border border-slate-200 flex flex-col items-center gap-3 text-center px-6">
-              <div className="w-12 h-12 rounded-xl bg-[#DCFCE7] text-[#14532D] flex items-center justify-center">
-                <Search className="w-6 h-6" />
+          {/* 5. Main Content Area with Fixed/Sticky Desktop Sidebar */}
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+            <div className="flex items-start gap-8 relative">
+
+              {/* Fixed / Sticky Desktop Sidebar */}
+              <MenuFilters
+                categories={categories}
+                selectedCategory={selectedCategory}
+                onSelectCategory={setSelectedCategory}
+                fastingOnly={fastingOnly}
+                setFastingOnly={setFastingOnly}
+                popularOnly={popularOnly}
+                setPopularOnly={setPopularOnly}
+                selectedSpice={selectedSpice}
+                setSelectedSpice={setSelectedSpice}
+                sortBy={sortBy}
+                setSortBy={setSortBy}
+                onResetFilters={handleResetFilters}
+                isMobileOpen={mobileFiltersOpen}
+                onCloseMobile={() => setMobileFiltersOpen(false)}
+              />
+
+              {/* Main Menu Grid Column (Scrolls independently while sidebar stays fixed in view) */}
+              <div className="flex-1 min-w-0 space-y-8">
+
+                {/* Popular Today Section */}
+                {!isFilteringActive && popularItems.length > 0 && (
+                  <FeaturedItems
+                    items={popularItems}
+                    onOpenDetails={setActiveItem}
+                    currency={restaurant.currency}
+                  />
+                )}
+
+                {/* Full Menu Grid or Empty State */}
+                {filteredAndSortedItems.length === 0 ? (
+                  <EmptyState
+                    type={searchQuery ? 'search' : 'category'}
+                    onReset={handleResetFilters}
+                  />
+                ) : (
+                  <FoodGrid
+                    items={filteredAndSortedItems}
+                    selectedCategory={selectedCategory}
+                    onOpenDetails={setActiveItem}
+                    currency={restaurant.currency}
+                  />
+                )}
+
               </div>
-              <h3 className="text-sm font-bold text-[#14532D] font-serif">No dishes found</h3>
-              <p className="text-xs text-[#5F6B63]">
-                Try a different search term, category, or clear your filters.
-              </p>
-              <button
-                onClick={() => {
-                  setSelectedCategory('ALL');
-                  setSearchQuery('');
-                  setFastingOnly(false);
-                }}
-                className="mt-2 px-5 py-2 bg-[#14532D] text-white text-xs font-semibold rounded-xl"
-              >
-                Reset Filters
-              </button>
+
             </div>
-          ) : (
-            <div className="space-y-3">
-              {filteredItems.map((item) => (
-                <FoodCard
-                  key={item.id}
-                  item={item}
-                  onOpenDetails={setActiveItem}
-                  currency={restaurant.currency}
-                />
-              ))}
-            </div>
+          </div>
+
+          {/* 6. Floating Cart Bar */}
+          <FloatingCart onOpenDrawer={() => setCartDrawerOpen(true)} />
+
+          {/* 7. Slide-Out Quick Cart Drawer */}
+          <CartDrawer
+            isOpen={cartDrawerOpen}
+            onClose={() => setCartDrawerOpen(false)}
+          />
+
+          {/* 8. Food Customization & Detail Modal */}
+          {activeItem && (
+            <FoodDetailsModal
+              item={activeItem}
+              onClose={() => setActiveItem(null)}
+              currency={restaurant.currency}
+            />
           )}
-        </section>
-      </div>
-
-      {/* Floating Cart Bar */}
-      <CartBar />
-
-      {/* Food Detail Modal */}
-      {activeItem && (
-        <FoodDetailsModal
-          item={activeItem}
-          onClose={() => setActiveItem(null)}
-          currency={restaurant.currency}
-        />
+        </>
       )}
-    </>
+
+    </div>
   );
 };
 

@@ -1,11 +1,11 @@
 import React from 'react';
 import { Outlet, Link } from 'react-router-dom';
-import { Utensils } from 'lucide-react';
+import { UtensilsCrossed } from 'lucide-react';
 import { ROUTES } from '../constants/routes';
 
 /**
- * AuthLayout – Warm white split-screen layout for Login / Register pages.
- * Left panel: branding panel (dark green). Right panel: form card (white).
+ * AuthLayout – Warm split-screen layout for Staff Login / Registration.
+ * Left panel: restaurant branding panel (dark green). Right panel: form card (white).
  */
 const AuthLayout = () => {
   return (
@@ -16,12 +16,12 @@ const AuthLayout = () => {
         {/* Logo */}
         <Link to={ROUTES.HOME} className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-[#0B3B24] border border-[#166534] flex items-center justify-center">
-            <Utensils className="w-5 h-5 text-white" />
+            <UtensilsCrossed className="w-5 h-5 text-white" />
           </div>
           <div>
             <span className="text-xl font-bold text-white font-serif block">Tarik Shiro</span>
             <span className="text-[10px] tracking-widest uppercase font-semibold text-[#B08D57] block -mt-0.5">
-              Authentic Ethiopian
+              Authentic Ethiopian Kitchen
             </span>
           </div>
         </Link>
@@ -30,16 +30,16 @@ const AuthLayout = () => {
         <div className="space-y-5">
           <div className="w-10 h-0.5 bg-[#B08D57]"></div>
           <h2 className="text-3xl xl:text-4xl font-bold font-serif text-white leading-snug">
-            Manage your digital menu with full confidence.
+            Staff & Operations Portal
           </h2>
           <p className="text-[#DCFCE7] text-sm leading-relaxed max-w-sm">
-            Your complete restaurant management hub. Update categories, menu items, and QR codes — all in one place.
+            Access restaurant POS, live kitchen displays, table management, and inventory controls.
           </p>
         </div>
 
         {/* Bottom Tagline */}
         <div className="text-[#DCFCE7]/60 text-xs">
-          © 2026 Tarik Shiro. All rights reserved.
+          &copy; {new Date().getFullYear()} Tarik Shiro. Authorized Staff Only.
         </div>
       </div>
 
@@ -48,7 +48,7 @@ const AuthLayout = () => {
         {/* Mobile Logo */}
         <Link to={ROUTES.HOME} className="flex items-center gap-2.5 mb-8 lg:hidden">
           <div className="w-9 h-9 rounded-xl bg-[#14532D] flex items-center justify-center">
-            <Utensils className="w-4.5 h-4.5 text-white" />
+            <UtensilsCrossed className="w-4.5 h-4.5 text-white" />
           </div>
           <span className="text-lg font-bold text-[#14532D] font-serif">Tarik Shiro</span>
         </Link>
@@ -63,7 +63,7 @@ const AuthLayout = () => {
           to={ROUTES.HOME}
           className="mt-6 text-xs text-[#5F6B63] hover:text-[#14532D] transition flex items-center gap-1.5"
         >
-          &larr; Back to Restaurant Home Page
+          &larr; Back to Official Restaurant Website
         </Link>
       </div>
     </div>
